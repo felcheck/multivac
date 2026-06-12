@@ -1,0 +1,8 @@
+# Personal config never ships — config.example.mjs is the template
+config.mjs
+.env
+
+# Runtime artifacts
+*.jsonl
+node_modules/
+.DS_Store

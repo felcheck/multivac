@@ -1,0 +1,7 @@
+[Unit]
+Description=Push ntfy alert for failed unit %i
+
+[Service]
+Type=oneshot
+# Replace YOUR-TOPIC with your private topic (topic name = auth — keep it secret).
+ExecStart=/usr/bin/curl -s -H "Title: service failed" -H "Priority: high" -H "Tags: rotating_light" -d "%i failed — journalctl --user -u %i -n 50" ntfy.sh/YOUR-TOPIC
