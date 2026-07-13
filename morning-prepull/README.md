@@ -31,8 +31,19 @@ user service + a daily timer (`OnCalendar=*-*-* 08:45:00 <your-tz>`,
 
 ## Pairs well with
 
-- An **intent brief** in the heartbeat: append today's plan facts (training
-  session, targets) to the ready-ping — your [habit-sentinel](../habit-sentinel/)
-  reminders start with the morning briefing.
-- An **evening twin**: the same pattern at ~18:00 pulling the day's totals
-  (activity, food) before an end-of-day reflection ritual.
+Both of these started as "would be nice" and now run in production — the pattern
+generalizes cleanly:
+
+- An **intent brief** in the heartbeat: the ready-ping carries today's plan facts
+  (session · day type · the day's one number) instead of a bare "ready", so the
+  briefing lands on your phone as a sentence you can act on — and your
+  [habit-sentinel](../habit-sentinel/) reminders inherit that same framing. Still
+  verdict-only: intent, not the underlying data.
+- The **morning-restates-the-finalized-number** handoff: anything an evening job
+  could only *estimate* (a wearable's daily total is still accruing at night) is
+  recomputed here at dawn, when the source has closed the books — so the number on
+  the page is the authoritative one, and last night's `~` estimate never becomes
+  the record.
+- An **evening twin**: the same skeleton at ~18:00 pulling the day's totals
+  (activity, food) before an end-of-day reflection ritual — the dusk bookend to
+  the dawn one.

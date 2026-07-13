@@ -1,7 +1,7 @@
 // habit-sentinel config — copy to config.mjs (gitignored) and make it yours.
 // Four example habits showing the three built-in sensors plus a custom one.
 
-import { fileSensor, commandSensor, ntfyNumberSensor } from './sensors.mjs';
+import { fileSensor, commandSensor, ntfyNumberSensor, ntfyConfirmSensor } from './sensors.mjs';
 
 const TZ = 'America/New_York';            // your IANA timezone
 
@@ -68,6 +68,22 @@ export default {
       flagMessage: () => 'Training day — no session detected yet',
       celebrateMessage: (info, streak) =>
         `✓ ${info.sport} detected (${info.minutes} min)${streak >= 2 ? ` — ${streak} days straight` : ''}`,
+    },
+
+    // ── Meds: a manual habit with no data trail — you tap to confirm ──────────
+    // The gap flag ships a "Done ✅" button (an ntfy http action) that POSTs to a
+    // private confirm topic; ntfyConfirmSensor polls that topic and detects the
+    // tap. The reminder *is* the checkbox — nothing to open, nothing to tick.
+    // Use the SAME unguessable topic in the sensor and the button. `clear=true`
+    // dismisses the notification on tap so the button can't be double-fired.
+    {
+      name: 'meds',
+      tag: 'pill',
+      sense: ntfyConfirmSensor({ topic: 'CHANGEME-meds-confirm-topic', timezone: TZ }),
+      flagAt: '21:00',
+      flagMessage: () => 'Meds tonight? Tap Done ✅ when taken',
+      flagActions: () =>
+        'http, Done ✅, https://ntfy.sh/CHANGEME-meds-confirm-topic, method=POST, body=done, clear=true',
     },
   ],
 

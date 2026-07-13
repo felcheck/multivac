@@ -27,14 +27,29 @@ Total setup time: ~2 minutes. Works for any numeric Health sample, not just step
    # → {"event":"message", "message":"7232", ...}
    ```
 
-## The automations
+## The automation — trigger on app-open, not a clock
 
-Shortcuts → **Automations** → New → **Time of Day** → repeat **Daily** →
-run your shortcut → **Run Immediately** (so it never asks).
+Shortcuts → **Automations** → New. The obvious choice is a **Time of Day**
+trigger — **don't use it** (see below). Use an **App** trigger instead: *When
+any frequently-opened app is opened* (your messenger works well) → run the
+shortcut → **Run Immediately** (so it never asks). One automation, firing many
+times a day; the sensor takes the day's max, so a single successful post suffices.
 
-Create one per checkpoint — e.g. 10:45, 13:45, 16:45, 21:15. Post a few minutes
-*before* your sentinel's flag times so the count is fresh when it's judged, and
-keep the last one just before your scorecard.
+### Why not a clock (a full day of silence taught this)
+
+A Time-of-Day automation fired on schedule for days and posted **nothing** — the
+topic stayed empty. The cause is subtle: **HealthKit data is sealed while the
+phone is locked** (iOS *Complete Protection* data class). A scheduled 13:45 run
+with the phone in your pocket reads an **empty** sample set → posts an empty body
+→ ntfy drops it silently. The identical shortcut returns a real number the instant
+the phone is unlocked. Verified with a controlled test: the same automation posted
+`11049` while awake and nothing while locked-and-untouched.
+
+Opening an app means the phone is unlocked *by definition*, so Health is readable
+— that's the whole trick. If you genuinely need posts while the phone is locked,
+an app with a HealthKit **background-delivery** entitlement (e.g. Health Auto
+Export) can read steps in the background — but it posts JSON, so you'd parse the
+count out of the payload instead of sending a bare number.
 
 ## Notes
 

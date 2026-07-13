@@ -71,12 +71,16 @@ function saveState(date, state) {
 }
 
 // ---- ntfy ----
-async function ntfy({ title, body, priority = 'default', tags = '' }) {
-  if (DRY) { log(`DRY ntfy [${priority}] ${title}: ${body}`); return; }
+async function ntfy({ title, body, priority = 'default', tags = '', actions = '' }) {
+  if (DRY) { log(`DRY ntfy [${priority}] ${title}: ${body}${actions ? ` [+action]` : ''}`); return; }
   try {
     await fetch(`${cfg.ntfy.server}/${cfg.ntfy.topic}`, {
       method: 'POST', body,
-      headers: { Title: title, Priority: priority, ...(tags ? { Tags: tags } : {}) },
+      headers: {
+        Title: title, Priority: priority,
+        ...(tags ? { Tags: tags } : {}),
+        ...(actions ? { Actions: actions } : {}),   // e.g. tap-to-confirm buttons
+      },
     });
     log(`ntfy [${priority}] ${title}: ${body}`);
   } catch (e) {
@@ -203,7 +207,11 @@ async function main() {
 
     // Gap flags, inside their recoverable windows, once per checkpoint.
     if (!hstate.detected && habit.flagAt && cfg.mode !== 'scorecard-only') {
-      const checkpoints = Array.isArray(habit.flagAt) ? habit.flagAt : [habit.flagAt];
+      // flagAt may be a time, an array of times, or a (ctx)=> returning either
+      // (e.g. an earlier weekend checkpoint) — resolve the function first, then
+      // normalize to a list so a dynamic checkpoint set works.
+      const resolved = typeof habit.flagAt === 'function' ? habit.flagAt(ctx) : habit.flagAt;
+      const checkpoints = Array.isArray(resolved) ? resolved : [resolved];
       for (const cp of checkpoints) {
         const at = typeof cp === 'function' ? cp(ctx) : cp;
         if (!at) continue;
@@ -213,6 +221,7 @@ async function main() {
           title: 'habit gap', priority: 'default',
           tags: `warning${habit.tag ? `,${habit.tag}` : ''}`,
           body: habit.flagMessage ? habit.flagMessage(hstate.info || {}, ctx) : `${habit.name}: not detected yet today`,
+          actions: habit.flagActions ? habit.flagActions(ctx) : '',   // e.g. a "Done ✅" tap-to-confirm button
         });
         hstate[key] = true;
       }

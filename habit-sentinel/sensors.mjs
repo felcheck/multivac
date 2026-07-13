@@ -72,3 +72,22 @@ export function ntfyNumberSensor({ topic, server = 'https://ntfy.sh', threshold,
     return { detected: best >= threshold, count: best, threshold };
   };
 }
+
+// A manual habit with no data trail — you confirm it with a tap. The gap flag
+// carries a "Done ✅" button (an ntfy http action) that POSTs to a private confirm
+// topic; this sensor polls that topic and detects the tap. The reminder *is* the
+// checkbox: no bookkeeping UI, nothing to forget to open. Pair it with the habit's
+// `flagActions` so the button ships on the flag (see config.example.mjs).
+//
+//   sense: ntfyConfirmSensor({ topic: 'me-meds-CHANGEME', timezone: 'America/New_York' })
+export function ntfyConfirmSensor({ topic, server = 'https://ntfy.sh', timezone = 'UTC' }) {
+  const dateOf = (unixSec) => new Intl.DateTimeFormat('en-CA', { timeZone: timezone }).format(new Date(unixSec * 1000));
+  return async (ctx) => {
+    const res = await fetch(`${server}/${topic}/json?poll=1&since=20h`);
+    for (const line of (await res.text()).split('\n').filter(Boolean)) {
+      let m; try { m = JSON.parse(line); } catch { continue; }
+      if (m.event === 'message' && dateOf(m.time) === ctx.date) return { detected: true };
+    }
+    return { detected: false };
+  };
+}

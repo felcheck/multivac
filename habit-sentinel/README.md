@@ -60,14 +60,29 @@ during waking hours (see [Deploy](#deploy)).
 }
 ```
 
-Three sensor factories ship in [`sensors.mjs`](sensors.mjs):
+Four sensor factories ship in [`sensors.mjs`](sensors.mjs):
 
 - **`fileSensor`** — the behavior produces a file (journal entry, food log, export)
 - **`commandSensor`** — a script you already have prints JSON that knows the answer
 - **`ntfyNumberSensor`** — your phone posts a number to a private topic
   (steps, minutes, anything) — see [docs/ios-steps-bridge.md](docs/ios-steps-bridge.md)
+- **`ntfyConfirmSensor`** — for habits with no data trail: you tap to confirm
+  (see below)
 
 A custom sensor is any `async (ctx) => ({ detected, ...info })`.
+
+### Manual habits, without the checkbox
+
+Some habits leave no data anywhere — meds, a stretch, a call home. Rather than
+regress to a checkbox you have to remember to tick, make the **reminder itself the
+input**: the gap flag carries a `Done ✅` button (an [ntfy http action](https://docs.ntfy.sh/publish/#action-buttons))
+that POSTs to a private confirm topic, and `ntfyConfirmSensor` polls that topic for
+the tap. One tap from the lock screen both records the habit and dismisses the
+nag (`clear=true`). A habit becomes a tap-input purely by config — a `sense:`
+using `ntfyConfirmSensor` and a matching `flagActions` button, both pointed at the
+same unguessable topic (see the `meds` habit in
+[`config.example.mjs`](config.example.mjs)). No new code, and it still flows
+through the same detect → celebrate → score loop as every sensed habit.
 
 ## The record
 
